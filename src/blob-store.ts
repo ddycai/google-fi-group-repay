@@ -9,7 +9,8 @@ export const blobStore: DeliveryStore = {
     if (!blob) return { state: { history: [], completed: [] } };
     if (blob.statusCode !== 200) throw new Error("Cannot read statement state");
     return {
-      etag: blob.blob.etag,
+      // Blob serves larger files with a weak ETag (W/"..."), which ifMatch never matches.
+      etag: blob.blob.etag.replace(/^W\//, ""),
       state: await new Response(blob.stream).json() as DeliveryState,
     };
   },
